@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { Project } from '@/types/portfolio';
 import type { LayoutMode } from '@/lib/layout-mode';
-import { sceneProgress, textPoseAt } from '@/lib/scene-motion';
+import { sceneProgress, screenScrollAt, stackedScreenScroll, textPoseAt } from '@/lib/scene-motion';
 import { cn } from '@/lib/utils';
 import { requestSceneRender } from './scene-bus';
 import StaticComposition from './StaticComposition';
@@ -39,6 +39,8 @@ export default function ProjectScene({ project, index, total, mode, threeReady }
   const containerRef = useRef<HTMLElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const progress = useRef(mode === 'static' ? 0.5 : 0);
+  /** 0..1: cuánto bajó la página capturada dentro de las pantallas (capturas largas). */
+  const screenScroll = useRef(0);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -46,6 +48,7 @@ export default function ProjectScene({ project, index, total, mode, threeReady }
     if (!el || !text) return;
     if (mode === 'static') {
       progress.current = 0.5;
+      screenScroll.current = 0;
       text.style.opacity = '';
       text.style.transform = '';
       return;
@@ -58,6 +61,8 @@ export default function ProjectScene({ project, index, total, mode, threeReady }
       const rect = el.getBoundingClientRect();
       const p = mode === 'pinned' ? sceneProgress(rect, vh) : stackedProgress(rect, vh);
       progress.current = p;
+      screenScroll.current =
+        mode === 'pinned' ? screenScrollAt(p) : stackedScreenScroll(rect.top, rect.height, vh);
       if (mode === 'pinned') {
         const { opacity, y } = textPoseAt(p);
         text.style.opacity = String(opacity);
@@ -119,6 +124,7 @@ export default function ProjectScene({ project, index, total, mode, threeReady }
       <DeviceRigView
         projectId={project.id}
         progress={progress}
+        screenScroll={screenScroll}
         quality={mode === 'pinned' ? 'high' : 'low'}
         className="absolute inset-0"
       />

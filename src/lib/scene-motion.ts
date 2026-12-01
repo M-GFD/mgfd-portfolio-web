@@ -70,6 +70,19 @@ export function sceneRestScrollY(containerTop: number, containerHeight: number, 
   return containerTop + Math.max(0, containerHeight - viewportH) * mid;
 }
 
+/** Medio ancho / medio alto de cada equipo (unidades de mundo), sin girar. */
+export const DEVICE_HALF_EXTENTS: Record<DeviceKind, [number, number]> = {
+  laptop: [1.52, 1.04],
+  tablet: [0.9, 1.24],
+  phone: [0.36, 0.75],
+};
+
+/**
+ * Medio ancho visible de la base de la notebook: el borde frontal avanza 2.1 hacia la cámara y en
+ * perspectiva se ve más ancho que la tapa. Los equipos laterales tienen que quedar fuera de este ancho.
+ */
+export const LAPTOP_BASE_HALF_W = 1.72;
+
 const pose = (x: number, y: number, rotX = 0, rotY = 0): Pose => ({ x, y, rotX, rotY, opacity: 1 });
 
 /** Composiciones de reposo en X/Y. La escala la da el tamaño real de cada equipo. */
@@ -79,11 +92,11 @@ const COMPOSITIONS: Record<string, Partial<Record<DeviceKind, Omit<Slot, 'device
   phone: { phone: { rest: pose(0, 0, 0, 0.2), from: 'left' } },
   'laptop+phone': {
     laptop: { rest: pose(0.4, 0.15, 0, -0.1), from: 'bottom' },
-    phone: { rest: pose(-1.5, -0.5, 0, 0.25), from: 'left' },
+    phone: { rest: pose(-1.9, -0.5, 0, 0.25), from: 'left' },
   },
   'laptop+tablet': {
     laptop: { rest: pose(-0.55, 0.15, 0, 0.08), from: 'bottom' },
-    tablet: { rest: pose(1.75, -0.2, 0, -0.22), from: 'right' },
+    tablet: { rest: pose(2.25, -0.2, 0, -0.22), from: 'right' },
   },
   'phone+tablet': {
     tablet: { rest: pose(0.45, 0, 0, -0.18), from: 'right' },
@@ -91,8 +104,8 @@ const COMPOSITIONS: Record<string, Partial<Record<DeviceKind, Omit<Slot, 'device
   },
   'laptop+phone+tablet': {
     laptop: { rest: pose(0, 0.25, 0, -0.04), from: 'bottom' },
-    tablet: { rest: pose(2.05, -0.2, 0, -0.24), from: 'right' },
-    phone: { rest: pose(-1.85, -0.55, 0, 0.26), from: 'left' },
+    tablet: { rest: pose(2.8, -0.2, 0, -0.24), from: 'right' },
+    phone: { rest: pose(-2.3, -0.55, 0, 0.26), from: 'left' },
   },
 };
 
@@ -105,6 +118,34 @@ export function slotsFor(devices: DeviceKind[]): Slot[] {
     // Respaldo: fila centrada en X.
     return { device, rest: pose((i - (unique.length - 1) / 2) * 2.4, 0), from: 'bottom' };
   });
+}
+
+/**
+ * Recorrido de una captura de página larga dentro de la pantalla: arriba durante la entrada, baja
+ * con el scroll a lo largo del reposo y queda abajo en la salida.
+ */
+export function screenScrollAt(progress: number): number {
+  const t = Number.isFinite(progress) ? progress : 0;
+  return smoothstep(SCENE_PHASES.enterEnd, SCENE_PHASES.holdEnd, t);
+}
+
+/**
+ * Versión apilada (móvil): la escena no se fija, así que la pantalla baja mientras la escena cruza el
+ * viewport, con su centro del 75 % al 15 % del alto.
+ */
+export function stackedScreenScroll(top: number, height: number, viewportH: number): number {
+  const center = top + height / 2;
+  return smoothstep(viewportH * 0.75, viewportH * 0.15, center);
+}
+
+/**
+ * Ventana vertical de la textura que entra en la pantalla (repeat/offset en UV, flipY de three).
+ * Los aspectos son alto/ancho. Si la captura no es más alta que la pantalla, se ve entera.
+ */
+export function screenWindow(screenAspect: number, imageAspect: number, scroll: number) {
+  const repeat = screenAspect / imageAspect;
+  if (!(repeat < 1)) return { repeat: 1, offset: 0 };
+  return { repeat, offset: (1 - repeat) * (1 - clamp01(scroll)) };
 }
 
 const TEXT_SHIFT_PX = 24;

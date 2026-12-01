@@ -11,10 +11,11 @@ import {
   createDeviceMaterials,
   DeviceFadeContext,
   DeviceMaterialsContext,
+  DeviceScrollContext,
 } from '@/components/three/devices/materials';
 import { Studio } from '@/components/three/Studio';
 import { mockupScreens, screensFor, type DeviceKind } from '@/data/mockup-screens';
-import { poseAt, SCENE_PHASES, slotsFor, type Slot } from '@/lib/scene-motion';
+import { DEVICE_HALF_EXTENTS, poseAt, SCENE_PHASES, slotsFor, type Slot } from '@/lib/scene-motion';
 
 // Todas las capturas se piden en paralelo al cargar este módulo (el lienzo se monta 150vh antes de
 // Trabajos). Sin esto cada equipo suspende por turno y las primeras escenas quedaban montándose (y
@@ -24,12 +25,6 @@ for (const project of mockupScreens) {
 }
 
 const DEVICE_ORDER: DeviceKind[] = ['laptop', 'tablet', 'phone'];
-/** Medio ancho / medio alto de cada equipo (unidades de mundo) para encuadrar la composición. */
-const HALF_EXTENTS: Record<DeviceKind, [number, number]> = {
-  laptop: [1.52, 1.04],
-  tablet: [0.9, 1.24],
-  phone: [0.36, 0.75],
-};
 const FOV = 28;
 /** mcm de 1, 2 y 3 pantallas: un único escalón entero sirve para ciclar todas. */
 const CYCLE_STEPS = 6;
@@ -39,7 +34,7 @@ type Progress = { current: number };
 function compositionBounds(slots: Slot[]) {
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   for (const s of slots) {
-    const [hw, hh] = HALF_EXTENTS[s.device];
+    const [hw, hh] = DEVICE_HALF_EXTENTS[s.device];
     minX = Math.min(minX, s.rest.x - hw);
     maxX = Math.max(maxX, s.rest.x + hw);
     minY = Math.min(minY, s.rest.y - hh);
@@ -48,7 +43,17 @@ function compositionBounds(slots: Slot[]) {
   return { cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, halfW: (maxX - minX) / 2, halfH: (maxY - minY) / 2, minY };
 }
 
-function DeviceRig({ projectId, progress, quality }: { projectId: number; progress: Progress; quality: 'high' | 'low' }) {
+function DeviceRig({
+  projectId,
+  progress,
+  screenScroll,
+  quality,
+}: {
+  projectId: number;
+  progress: Progress;
+  screenScroll: Progress;
+  quality: 'high' | 'low';
+}) {
   const { devices } = screensFor(projectId);
   const slots = useMemo(
     () => slotsFor(DEVICE_ORDER.filter((k) => (screensFor(projectId).devices[k]?.length ?? 0) > 0)),
@@ -106,25 +111,27 @@ function DeviceRig({ projectId, progress, quality }: { projectId: number; progre
 
   return (
     <DeviceMaterialsContext.Provider value={materials}>
-      <DeviceFadeContext.Provider value={fade}>
-        <PerspectiveCamera ref={camRef} makeDefault fov={FOV} near={0.1} far={100} position={[0, 0, 12]} />
-        <Studio quality={quality} floorY={bounds.minY - 0.08} />
-        {slots.map((slot, i) => {
-          const list = devices[slot.device]!;
-          const cycle = Math.floor((step / CYCLE_STEPS) * list.length);
-          const common = {
-            screen: list[0],
-            screens: list,
-            cycle,
-            ref: (g: Group | null) => {
-              groups.current[i] = g;
-            },
-          };
-          if (slot.device === 'laptop') return <Laptop key="laptop" {...common} />;
-          if (slot.device === 'tablet') return <Tablet key="tablet" {...common} />;
-          return <Phone key="phone" {...common} />;
-        })}
-      </DeviceFadeContext.Provider>
+      <DeviceScrollContext.Provider value={screenScroll}>
+        <DeviceFadeContext.Provider value={fade}>
+          <PerspectiveCamera ref={camRef} makeDefault fov={FOV} near={0.1} far={100} position={[0, 0, 12]} />
+          <Studio quality={quality} floorY={bounds.minY - 0.08} />
+          {slots.map((slot, i) => {
+            const list = devices[slot.device]!;
+            const cycle = Math.floor((step / CYCLE_STEPS) * list.length);
+            const common = {
+              screen: list[0],
+              screens: list,
+              cycle,
+              ref: (g: Group | null) => {
+                groups.current[i] = g;
+              },
+            };
+            if (slot.device === 'laptop') return <Laptop key="laptop" {...common} />;
+            if (slot.device === 'tablet') return <Tablet key="tablet" {...common} />;
+            return <Phone key="phone" {...common} />;
+          })}
+        </DeviceFadeContext.Provider>
+      </DeviceScrollContext.Provider>
     </DeviceMaterialsContext.Provider>
   );
 }
@@ -156,18 +163,20 @@ function Precompile() {
 export default function DeviceRigView({
   projectId,
   progress,
+  screenScroll,
   quality,
   className,
 }: {
   projectId: number;
   progress: Progress;
+  screenScroll: Progress;
   quality: 'high' | 'low';
   className?: string;
 }) {
   return (
     <View className={className}>
       <Suspense fallback={null}>
-        <DeviceRig projectId={projectId} progress={progress} quality={quality} />
+        <DeviceRig projectId={projectId} progress={progress} screenScroll={screenScroll} quality={quality} />
         <Precompile />
       </Suspense>
     </View>

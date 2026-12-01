@@ -39,6 +39,9 @@ export function useDeviceMaterials(): DeviceMaterials {
 /** Opacidad global de la escena (0..1) que la pantalla multiplica por su fundido propio. */
 export const DeviceFadeContext = createContext<{ current: number } | null>(null);
 
+/** 0..1: cuánto bajó la página dentro de las pantallas con capturas largas (0 = arriba). */
+export const DeviceScrollContext = createContext<{ current: number } | null>(null);
+
 /**
  * Materiales compartidos por todos los equipos (una sola instancia por material).
  * El vidrio es un dieléctrico negro con mezcla aditiva: solo suma el reflejo especular

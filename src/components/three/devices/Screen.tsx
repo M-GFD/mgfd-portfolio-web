@@ -6,7 +6,8 @@ import { useTexture } from '@react-three/drei';
 import { MathUtils, type MeshBasicMaterial, type Texture } from 'three';
 import { prepareScreenTextures } from './prepare-texture';
 import { squirclePlane } from '../geometry/squircle';
-import { DeviceFadeContext, useDeviceMaterials } from './materials';
+import { screenWindow } from '@/lib/scene-motion';
+import { DeviceFadeContext, DeviceScrollContext, useDeviceMaterials } from './materials';
 
 type ScreenProps = {
   urls: string[];
@@ -31,6 +32,7 @@ export function Screen({ urls, active, width, height, radius, glass }: ScreenPro
   const mats = useRef<(MeshBasicMaterial | null)[]>([]);
   const mix = useRef<number[]>([]);
   const fade = useContext(DeviceFadeContext);
+  const pageScroll = useContext(DeviceScrollContext);
   const glassMat = useDeviceMaterials().glass;
 
   useLayoutEffect(() => {
@@ -45,6 +47,16 @@ export function Screen({ urls, active, width, height, radius, glass }: ScreenPro
 
   useFrame((_, dt) => {
     const f = fade ? fade.current : 1;
+    // Capturas de página completa: la pantalla muestra una ventana de su alto que baja con el scroll.
+    const scroll = pageScroll ? pageScroll.current : 0;
+    for (const m of mats.current) {
+      const tex = m?.map;
+      const img = tex?.image as { width?: number; height?: number } | undefined;
+      if (!tex || !img?.width || !img.height) continue;
+      const win = screenWindow(height / width, img.height / img.width, scroll);
+      tex.repeat.y = win.repeat;
+      tex.offset.y = win.offset;
+    }
     let moving = false;
     mats.current.forEach((m, i) => {
       if (!m) return;
