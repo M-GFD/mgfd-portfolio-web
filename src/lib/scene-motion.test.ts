@@ -92,3 +92,16 @@ it('stackedScreenScroll: en móvil la pantalla baja mientras la escena cruza el 
   expect(stackedScreenScroll(vh * 2, h, vh)).toBe(0);
   expect(stackedScreenScroll(-vh * 2, h, vh)).toBe(1);
 });
+
+it('compositionBounds encuadra la base de la notebook, que asoma por debajo y a los lados de la tapa', async () => {
+  const { compositionBounds, DEVICE_HALF_EXTENTS } = await import('./scene-motion');
+  const [laptop] = slotsFor(['laptop']);
+  const b = compositionBounds([laptop]);
+  const [hw, hh] = DEVICE_HALF_EXTENTS.laptop;
+  // La base proyectada baja ~0.75 por debajo de la tapa y se ve más ancha que ella.
+  expect(b.minY).toBeLessThanOrEqual(laptop.rest.y - hh - 0.75);
+  expect(b.halfW).toBeGreaterThanOrEqual(hw + 0.3);
+  // Otros equipos se encuadran con su tamaño real.
+  const [phone] = slotsFor(['phone']);
+  expect(compositionBounds([phone]).minY).toBeCloseTo(phone.rest.y - DEVICE_HALF_EXTENTS.phone[1], 10);
+});

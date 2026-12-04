@@ -15,7 +15,7 @@ import {
 } from '@/components/three/devices/materials';
 import { Studio } from '@/components/three/Studio';
 import { mockupScreens, screensFor, type DeviceKind } from '@/data/mockup-screens';
-import { DEVICE_HALF_EXTENTS, poseAt, SCENE_PHASES, slotsFor, type Slot } from '@/lib/scene-motion';
+import { compositionBounds, poseAt, SCENE_PHASES, slotsFor } from '@/lib/scene-motion';
 
 // Todas las capturas se piden en paralelo al cargar este módulo (el lienzo se monta 150vh antes de
 // Trabajos). Sin esto cada equipo suspende por turno y las primeras escenas quedaban montándose (y
@@ -30,18 +30,6 @@ const FOV = 28;
 const CYCLE_STEPS = 6;
 
 type Progress = { current: number };
-
-function compositionBounds(slots: Slot[]) {
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (const s of slots) {
-    const [hw, hh] = DEVICE_HALF_EXTENTS[s.device];
-    minX = Math.min(minX, s.rest.x - hw);
-    maxX = Math.max(maxX, s.rest.x + hw);
-    minY = Math.min(minY, s.rest.y - hh);
-    maxY = Math.max(maxY, s.rest.y + hh);
-  }
-  return { cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, halfW: (maxX - minX) / 2, halfH: (maxY - minY) / 2, minY };
-}
 
 function DeviceRig({
   projectId,
@@ -114,7 +102,7 @@ function DeviceRig({
       <DeviceScrollContext.Provider value={screenScroll}>
         <DeviceFadeContext.Provider value={fade}>
           <PerspectiveCamera ref={camRef} makeDefault fov={FOV} near={0.1} far={100} position={[0, 0, 12]} />
-          <Studio quality={quality} floorY={bounds.minY - 0.08} />
+          <Studio quality={quality} floorY={bounds.floorY - 0.08} />
           {slots.map((slot, i) => {
             const list = devices[slot.device]!;
             const cycle = Math.floor((step / CYCLE_STEPS) * list.length);

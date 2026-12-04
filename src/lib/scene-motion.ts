@@ -83,6 +83,26 @@ export const DEVICE_HALF_EXTENTS: Record<DeviceKind, [number, number]> = {
  */
 export const LAPTOP_BASE_HALF_W = 1.72;
 
+/** Cuánto asoma la base de la notebook por debajo de la tapa y a cada lado, vista desde la cámara. */
+const LAPTOP_BASE_FRAME = { below: 0.8, side: 0.33 };
+
+/** Rectángulo (en X/Y del reposo) que la cámara tiene que encuadrar entero. */
+export function compositionBounds(slots: Slot[]) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, floorY = Infinity;
+  for (const s of slots) {
+    const [hw, hh] = DEVICE_HALF_EXTENTS[s.device];
+    floorY = Math.min(floorY, s.rest.y - hh);
+    const side = s.device === 'laptop' ? hw + LAPTOP_BASE_FRAME.side : hw;
+    const below = s.device === 'laptop' ? hh + LAPTOP_BASE_FRAME.below : hh;
+    minX = Math.min(minX, s.rest.x - side);
+    maxX = Math.max(maxX, s.rest.x + side);
+    minY = Math.min(minY, s.rest.y - below);
+    maxY = Math.max(maxY, s.rest.y + hh);
+  }
+  // floorY: apoyo real de los equipos (sombras de contacto); minY incluye lo que la base asoma en perspectiva.
+  return { cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, halfW: (maxX - minX) / 2, halfH: (maxY - minY) / 2, minY, floorY };
+}
+
 const pose = (x: number, y: number, rotX = 0, rotY = 0): Pose => ({ x, y, rotX, rotY, opacity: 1 });
 
 /** Composiciones de reposo en X/Y. La escala la da el tamaño real de cada equipo. */
