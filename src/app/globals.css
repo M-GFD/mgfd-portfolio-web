@@ -360,16 +360,33 @@
   }
 
   /*
-   * Grano sutil: unifica clips de distinta calidad y suma textura editorial.
-   * Composición normal (sin mix-blend-mode): el blend sobre el video se recalculaba
-   * en cada cuadro y era lo más caro de la página.
+   * Grano de película: tesela monocroma (scripts/video/build-grain.mjs) con grano fino y grumos
+   * suaves, que cambia ~13 veces por segundo como en una proyección. Unifica clips de distinta
+   * calidad y suma textura editorial.
+   * - Composición normal (sin mix-blend-mode ni filter): el blend sobre el video se recalculaba en
+   *   cada cuadro y era lo más caro de la página.
+   * - Se anima con transform (solo compositor, sin repintar). Los saltos son múltiplos de 4 px CSS:
+   *   caen en píxeles físicos enteros con DPR 1, 1.25, 1.5, 1.75 y 2, así el grano no se suaviza.
    */
   .bg-video-layer__grain {
     position: absolute;
-    inset: 0;
-    opacity: 0.035;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 160px 160px;
+    inset: -160px;
+    opacity: 0.24;
+    background-image: url('/images/grain.webp');
+    background-size: 320px 320px;
+    will-change: transform;
+    animation: bg-grain 0.6s steps(1, end) infinite;
+  }
+  /* En pantallas densas, un píxel de la tesela por píxel físico: grano fino como en papel. */
+  @media (min-resolution: 1.5dppx) {
+    .bg-video-layer__grain {
+      background-size: 160px 160px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg-video-layer__grain {
+      animation: none;
+    }
   }
 
   /**
@@ -413,4 +430,17 @@
   #works {
     box-sizing: border-box;
   }
+}
+
+/* Posiciones del grano: saltos irregulares en múltiplos de 4 px dentro del margen de 160 px. */
+@keyframes bg-grain {
+  0% { transform: translate3d(0, 0, 0); }
+  12.5% { transform: translate3d(-68px, 44px, 0); }
+  25% { transform: translate3d(52px, -112px, 0); }
+  37.5% { transform: translate3d(-124px, -28px, 0); }
+  50% { transform: translate3d(96px, 76px, 0); }
+  62.5% { transform: translate3d(-20px, 132px, 0); }
+  75% { transform: translate3d(140px, -60px, 0); }
+  87.5% { transform: translate3d(-100px, -144px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
