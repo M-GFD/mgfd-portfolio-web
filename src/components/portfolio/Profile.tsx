@@ -54,7 +54,7 @@ export default function Profile() {
   return (
     <section id="about" aria-labelledby="about-heading" className="section-rhythm scroll-mt-24">
       <div className="content-wrap">
-        <div className="grid grid-cols-1 items-center gap-[var(--space-5)] lg:grid-cols-12 lg:gap-x-[var(--space-5)]">
+        <div className="grid grid-cols-1 items-center gap-[var(--space-5)] max-md:gap-[var(--space-3)] lg:grid-cols-12 lg:gap-x-[var(--space-5)]">
           <Reveal className="mx-auto w-full max-w-[320px] lg:col-span-5 lg:max-w-none">
             <figure className="surface-2 rim-light relative aspect-[4/5] overflow-hidden rounded-[28px] shadow-[0_48px_110px_-36px_rgb(0_0_0/0.85),0_2px_6px_rgb(0_0_0/0.45)]">
               <img
@@ -74,30 +74,30 @@ export default function Profile() {
           </Reveal>
 
           <Reveal delay={120} className="lg:col-span-7">
-            <article className="surface-1 rim-light relative rounded-[28px] p-[clamp(28px,4vw,56px)]">
+            <article className="surface-1 rim-light relative rounded-[28px] p-[clamp(28px,4vw,56px)] max-md:p-[var(--space-3)]">
               <p className="mb-[var(--space-2)] text-xs font-semibold uppercase tracking-[0.22em] text-[var(--text-muted)]">
                 {t('nav.about')}
               </p>
               <h2
                 id="about-heading"
-                className="text-lift text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.05] font-bold tracking-tight text-[var(--text-strong)]"
+                className="text-lift text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.05] font-bold tracking-tight text-[var(--text-strong)] max-md:text-[22px]"
               >
                 {t('about.title')}
               </h2>
-              <p className="mt-[var(--space-4)] text-[clamp(1.25rem,1.6vw,1.6rem)] leading-[1.45] font-medium tracking-[-0.01em] text-pretty text-[var(--text-strong)]">
+              <p className="mt-[var(--space-4)] text-[clamp(1.25rem,1.6vw,1.6rem)] leading-[1.45] max-md:mt-[var(--space-2)] max-md:text-[15px] font-medium tracking-[-0.01em] text-pretty text-[var(--text-strong)]">
                 {t('about.p1')}
               </p>
-              <p className="mt-[var(--space-3)] max-w-[62ch] text-base leading-[1.7] text-pretty text-[var(--text-body)]">
+              <p className="mt-[var(--space-3)] max-w-[62ch] text-base leading-[1.7] text-pretty text-[var(--text-body)] max-md:mt-[var(--space-2)] max-md:text-[14px]">
                 {t('about.p2')}
               </p>
-              <p className="mt-[var(--space-2)] max-w-[62ch] text-base leading-[1.7] text-pretty text-[var(--text-body)]">
+              <p className="mt-[var(--space-2)] max-w-[62ch] text-base leading-[1.7] text-pretty text-[var(--text-body)] max-md:text-[14px]">
                 {t('about.p3')}
               </p>
             </article>
           </Reveal>
         </div>
 
-        <Reveal delay={80} className="mt-[var(--space-5)]">
+        <Reveal delay={80} className="mt-[var(--space-5)] max-md:mt-[var(--space-3)]">
           <ToolsRow />
         </Reveal>
       </div>

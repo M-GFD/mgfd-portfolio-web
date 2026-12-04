@@ -40,11 +40,11 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <div className="mt-[var(--space-5)]">
+          <div className="mt-[var(--space-5)] max-md:mt-[var(--space-3)]">
             <WorksScenes projects={projectsWithLocale} />
           </div>
 
-          <div className="content-wrap mt-[var(--space-5)] flex justify-center">
+          <div className="content-wrap mt-[var(--space-5)] flex justify-center max-md:mt-[var(--space-3)]">
             <a href="mailto:mgfd.design@gmail.com" className="btn-primary">
               {t('projects.cta')}
             </a>

@@ -154,11 +154,14 @@ export default function ProjectScene({ project, index, total, mode, threeReady }
       ref={containerRef}
       id={`project-${project.id}`}
       aria-label={project.title}
-      className="flex min-h-[90vh] flex-col justify-center gap-[var(--space-4)] py-[var(--space-5)] lg:grid lg:min-h-0 lg:grid-cols-12 lg:items-center lg:gap-x-[var(--space-4)]"
+      className="flex min-h-[90vh] flex-col justify-center gap-[var(--space-4)] py-[var(--space-5)] max-md:min-h-0 max-md:py-[var(--space-3)] lg:grid lg:min-h-0 lg:grid-cols-12 lg:items-center lg:gap-x-[var(--space-4)]"
     >
       <div className="content-wrap w-full lg:col-span-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-[var(--space-4)]">
-        <div className="relative h-[clamp(260px,52vh,520px)] w-full lg:order-2 lg:col-span-8">{stage}</div>
-        <div ref={textRef} className="relative z-[1] mt-[var(--space-4)] lg:order-1 lg:col-span-4 lg:mt-0">
+        {/* En el celular el escenario toma la proporción de la composición (ancha): sin franjas vacías. */}
+        <div className="relative h-[clamp(260px,52vh,520px)] w-full max-md:aspect-[16/9] max-md:h-auto lg:order-2 lg:col-span-8">
+          {stage}
+        </div>
+        <div ref={textRef} className="relative z-[1] mt-[var(--space-4)] max-md:mt-[var(--space-1)] lg:order-1 lg:col-span-4 lg:mt-0">
           {article}
         </div>
       </div>

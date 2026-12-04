@@ -209,6 +209,14 @@
   --text-muted: rgb(255 255 255 / 0.62);
 }
 
+/* Celular: el ritmo entre secciones se comprime; en una pantalla angosta el aire de escritorio separa
+   demasiado los bloques. */
+@media (max-width: 767.98px) {
+  :root {
+    --section-gap: 64px;
+  }
+}
+
 @layer components {
   .content-wrap {
     width: 100%;
