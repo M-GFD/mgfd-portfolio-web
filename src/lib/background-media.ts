@@ -5,6 +5,20 @@ export function pickBackgroundSrc(viewportWidth: number, dpr: number) {
   return viewportWidth * dpr <= 1400 ? '/images/bg_720.mp4' : '/images/bg_1080.mp4';
 }
 
+/** Lado de la tesela de grano (public/images/grain.webp), en píxeles de la imagen. */
+const GRAIN_TILE_PX = 320;
+
+/**
+ * Tamaño CSS de la tesela de grano para que cada píxel suyo caiga en un píxel físico, sin
+ * reescalar (reescalada se ablanda y parece una capa encima). Desde 3x usa dos píxeles físicos:
+ * uno solo ya no se percibe.
+ */
+export function grainTileCssPx(dpr: number) {
+  const d = Number.isFinite(dpr) && dpr > 0 ? dpr : 1;
+  const devicePxPerTexel = Math.max(1, Math.round(d / 2));
+  return (GRAIN_TILE_PX * devicePxPerTexel) / d;
+}
+
 let backgroundVideoEl: HTMLVideoElement | null = null;
 
 export function registerBackgroundVideo(el: HTMLVideoElement | null) {

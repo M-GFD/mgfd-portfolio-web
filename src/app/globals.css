@@ -360,27 +360,29 @@
   }
 
   /*
-   * Grano de película: tesela monocroma (scripts/video/build-grain.mjs) con grano fino y grumos
-   * suaves, que cambia ~13 veces por segundo como en una proyección. Unifica clips de distinta
-   * calidad y suma textura editorial.
+   * Grano de película: tesela monocroma (scripts/video/build-grain.mjs) de grano de un píxel, que
+   * cambia ~13 veces por segundo como en una proyección. Unifica clips de distinta calidad.
+   * - Un píxel de la tesela por píxel físico: BackgroundVideoLayer fija --grain-tile según el DPR
+   *   (grainTileCssPx). Reescalada se ablanda en manchas y se lee como una capa encima del video.
    * - Composición normal (sin mix-blend-mode ni filter): el blend sobre el video se recalculaba en
    *   cada cuadro y era lo más caro de la página.
    * - Se anima con transform (solo compositor, sin repintar). Los saltos son múltiplos de 4 px CSS:
-   *   caen en píxeles físicos enteros con DPR 1, 1.25, 1.5, 1.75 y 2, así el grano no se suaviza.
+   *   caen en píxeles físicos enteros con DPR 1, 1.25, 1.5, 1.75, 2 y 3, así el grano no se suaviza.
    */
   .bg-video-layer__grain {
+    --grain-tile: 320px;
     position: absolute;
     inset: -160px;
-    opacity: 0.24;
+    opacity: 0.13;
     background-image: url('/images/grain.webp');
-    background-size: 320px 320px;
+    background-size: var(--grain-tile) var(--grain-tile);
     will-change: transform;
     animation: bg-grain 0.6s steps(1, end) infinite;
   }
-  /* En pantallas densas, un píxel de la tesela por píxel físico: grano fino como en papel. */
+  /* Antes de hidratar: valor aproximado para pantallas densas. */
   @media (min-resolution: 1.5dppx) {
     .bg-video-layer__grain {
-      background-size: 160px 160px;
+      --grain-tile: 160px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

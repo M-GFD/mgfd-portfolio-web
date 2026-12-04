@@ -1,19 +1,20 @@
 // Genera public/images/grain.webp: tesela de grano monocromo y sin costuras para la capa sobre el
-// video de fondo (.bg-video-layer__grain). Grano fino + grumos suaves = textura de película.
-// Granos claros y oscuros con alfa: se compone en modo normal (sin mix-blend-mode).
+// video de fondo (.bg-video-layer__grain). Grano de un píxel con apenas grumo: se dibuja a un píxel
+// físico por píxel de la tesela (grainTileCssPx), así se lee como parte del video.
+// Granos sobre todo oscuros con alfa: se compone en modo normal (sin mix-blend-mode).
 // Uso: node scripts/video/build-grain.mjs
 import sharp from 'sharp';
 
 const SIZE = 320;
-/** Mezcla de grano fino (1 px) y grumos (ruido desenfocado): los grumos lo hacen orgánico. */
-const FINE = 0.75;
-const CLUMP = 0.65;
-const CLUMP_SIGMA = 1.3;
+/** Mezcla de grano fino (1 px) y un poco de grumo apenas desenfocado: fino pero no digital. */
+const FINE = 1;
+const CLUMP = 0.3;
+const CLUMP_SIGMA = 0.7;
 /**
- * Sobre un fondo oscuro un grano blanco cambia mucho más que uno negro: se atenúan los claros para
- * que el grano no aclare el fondo en promedio.
+ * Un grano oscuro oscurece en proporción a la luz del video (como el grano real: casi nada en los
+ * negros); uno claro destaca sobre el negro y delata la capa. Por eso los claros van muy atenuados.
  */
-const LIGHT = 0.42;
+const LIGHT = 0.2;
 const DARK = 1;
 const ALPHA_GAIN = 0.5;
 const ALPHA_LEVELS = 24;

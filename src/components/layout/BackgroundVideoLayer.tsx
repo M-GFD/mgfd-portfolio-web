@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import {
   BACKGROUND_POSTER_SRC,
+  grainTileCssPx,
   pickBackgroundSrc,
   primeBackgroundVideo,
   registerBackgroundVideo,
@@ -29,6 +30,7 @@ function syncVisualViewport(container: HTMLElement) {
 export function BackgroundVideoLayer() {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const grainRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -54,6 +56,22 @@ export function BackgroundVideoLayer() {
       window.removeEventListener('resize', sync);
       window.removeEventListener('orientationchange', sync);
     };
+  }, []);
+
+  // Grano a un píxel físico por píxel de la tesela; se recalcula si cambia el DPR (zoom, otro monitor).
+  useEffect(() => {
+    const grain = grainRef.current;
+    if (!grain) return;
+    let query: MediaQueryList | null = null;
+    const apply = () => {
+      const dpr = window.devicePixelRatio || 1;
+      grain.style.setProperty('--grain-tile', `${grainTileCssPx(dpr)}px`);
+      query?.removeEventListener('change', apply);
+      query = window.matchMedia(`(resolution: ${dpr}dppx)`);
+      query.addEventListener('change', apply);
+    };
+    apply();
+    return () => query?.removeEventListener('change', apply);
   }, []);
 
   useEffect(() => {
@@ -101,7 +119,7 @@ export function BackgroundVideoLayer() {
         disableRemotePlayback
       />
       <div className="bg-video-layer__scrim" aria-hidden />
-      <div className="bg-video-layer__grain" aria-hidden />
+      <div ref={grainRef} className="bg-video-layer__grain" aria-hidden />
     </div>
   );
 }
