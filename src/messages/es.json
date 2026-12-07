@@ -31,6 +31,32 @@
   "technologies": {
     "title": "Herramientas"
   },
+  "skills": {
+    "title": "Skills",
+    "lede": "Mis herramientas principales y lo que hago con ellas.",
+    "figma": {
+      "role": "Diseño de interfaces y producto",
+      "items": {
+        "1": "Sistemas de diseño con variables y modos claro/oscuro",
+        "2": "Librerías de componentes con variantes",
+        "3": "Alineación de pantallas al sistema de diseño",
+        "4": "User flows por rol de usuario",
+        "5": "Adaptación de desktop a mobile",
+        "6": "Accesibilidad con contraste WCAG AA"
+      }
+    },
+    "claude": {
+      "role": "Vibe Coding y Vibe Design",
+      "items": {
+        "1": "Prototipado con IA",
+        "2": "Diseño en Figma con el MCP de Figma",
+        "3": "Auditorías de UX/UI con Claude in Chrome",
+        "4": "Análisis de producto y backlog de UX/UI",
+        "5": "SVG editables para Figma generados por código",
+        "6": "Sitios en Next.js con animación y WebGL"
+      }
+    }
+  },
   "projects": {
     "sectionTitle": "Trabajos",
     "cta": "Trabajemos juntos",

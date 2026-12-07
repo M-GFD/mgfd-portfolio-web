@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { SkillsPanel } from '@/components/portfolio/Skills';
 import { ToolsRow } from '@/components/portfolio/Technologies';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/utils';
@@ -99,6 +100,10 @@ export default function Profile() {
 
         <Reveal delay={80} className="mt-[var(--space-5)] max-md:mt-[var(--space-3)]">
           <ToolsRow />
+        </Reveal>
+
+        <Reveal delay={80} className="mt-[var(--space-3)]">
+          <SkillsPanel />
         </Reveal>
       </div>
     </section>

@@ -17,16 +17,10 @@ export const technologies: Technology[] = [
     color: '#FF9A00',
   },
   {
-    name: 'Cursor',
+    name: 'Higgsfield',
     icon: '▲',
     color: '#000000',
     imageExt: 'svg',
-  },
-  {
-    name: 'Kling',
-    icon: '▲',
-    color: '#000000',
-    imageFile: 'kling.webp',
   },
   {
     name: 'Claude',
@@ -69,5 +63,10 @@ export const technologies: Technology[] = [
     icon: '▲',
     color: '#000000',
     imageFile: 'notion-light.svg',
+  },  {
+    name: 'Jira',
+    icon: '▲',
+    color: '#000000',
+    imageExt: 'svg',
   },
 ];
